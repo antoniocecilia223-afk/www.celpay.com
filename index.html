@@ -1,0 +1,203 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+void main() => runApp(const CelPaySite());
+
+class CelPaySite extends StatelessWidget {
+  const CelPaySite({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'CelPay | Inteligência Financeira Global',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: const Color(0xFF020617),
+        primaryColor: const Color(0xFF3B82F6),
+        textTheme: GoogleFonts.plusJakartaSansTextTheme(Theme.of(context).textTheme)
+            .apply(bodyColor: Colors.white),
+      ),
+      home: const WebPlatform(),
+    );
+  }
+}
+
+class WebPlatform extends StatefulWidget {
+  const WebPlatform({super.key});
+
+  @override
+  State<WebPlatform> createState() => _WebPlatformState();
+}
+
+class _WebPlatformState extends State<WebPlatform> {
+  bool isLogged = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 600),
+        child: isLogged ? _buildUserDashboard() : _buildLandingPage(),
+      ),
+    );
+  }
+
+  // --- LANDING PAGE (PÁGINA INICIAL) ---
+  Widget _buildLandingPage() {
+    return ListView(
+      key: const ValueKey('home'),
+      children: [
+        _buildNavbar(),
+        _buildHeroSection(),
+      ],
+    );
+  }
+
+  Widget _buildNavbar() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 80, vertical: 30),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              const CircleAvatar(
+                radius: 22,
+                backgroundImage: AssetImage('assets/images/logo_gemini.jpg'),
+              ),
+              const SizedBox(width: 12),
+              Text("CELPAY", style: GoogleFonts.orbitron(fontSize: 22, fontWeight: FontWeight.bold)),
+            ],
+          ),
+          ElevatedButton(
+            onPressed: () => setState(() => isLogged = true),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.blueAccent),
+            child: const Text("ENTRAR NA CONTA"),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHeroSection() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 80, vertical: 100),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text("Conecte a sua Caixa ao Mundo.", 
+                  style: GoogleFonts.plusJakartaSans(fontSize: 55, fontWeight: FontWeight.w900, height: 1.1)),
+                const SizedBox(height: 25),
+                const Text("Associe o seu cartão Multibanco ou conta Caixa ao CelPay e use o nosso cérebro IA para gerir pagamentos internacionais sem taxas abusivas.",
+                  style: TextStyle(fontSize: 18, color: Colors.white54)),
+                const SizedBox(height: 40),
+                _actionButton("COMEÇAR AGORA"),
+              ],
+            ),
+          ),
+          const Expanded(child: Icon(Icons.account_balance_wallet, size: 300, color: Colors.blueAccent)),
+        ],
+      ),
+    );
+  }
+
+  // --- DASHBOARD (ÁREA DO UTILIZADOR) ---
+  Widget _buildUserDashboard() {
+    return Container(
+      key: const ValueKey('dash'),
+      child: Row(
+        children: [
+          // Sidebar
+          Container(
+            width: 260,
+            color: const Color(0xFF0F172A),
+            child: Column(
+              children: [
+                const SizedBox(height: 40),
+                Text("CELPAY DASH", style: GoogleFonts.orbitron(fontSize: 16)),
+                const SizedBox(height: 40),
+                _menuItem(Icons.home, "Início", true),
+                _menuItem(Icons.credit_card, "Cartões"),
+                _menuItem(Icons.sync, "Transferências"),
+                const Spacer(),
+                ListTile(title: const Text("Sair"), leading: const Icon(Icons.logout), onTap: () => setState(() => isLogged = false)),
+              ],
+            ),
+          ),
+          // Área Principal
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(60),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text("Gerir Ativos", style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 40),
+                  Row(
+                    children: [
+                      _cardType("CelPay Virtual", "Visa Gold", Colors.blueAccent),
+                      const SizedBox(width: 20),
+                      // NOVA FUNCIONALIDADE: ASSOCIAÇÃO CAIXA/MULTIBANCO
+                      _cardType("Associação Caixa", "Multibanco Ativo", Colors.orangeAccent),
+                    ],
+                  ),
+                  const SizedBox(height: 40),
+                  const Text("Ação da IA Gemini", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blueAccent)),
+                  const SizedBox(height: 20),
+                  _aiSuggestion("Detetámos saldo no seu cartão Caixa. Deseja transferir €200 para a sua carteira CelPay USD para aproveitar a subida do dólar?"),
+                ],
+              ),
+            ),
+          )
+        ],
+      ),
+    );
+  }
+
+  Widget _cardType(String title, String subtitle, Color color) => Container(
+    padding: const EdgeInsets.all(25),
+    width: 280,
+    decoration: BoxDecoration(
+      color: color.withOpacity(0.1),
+      border: Border.all(color: color.withOpacity(0.3)),
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.credit_card, color: color),
+        const SizedBox(height: 15),
+        Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+        Text(subtitle, style: const TextStyle(fontSize: 12, color: Colors.white54)),
+      ],
+    ),
+  );
+
+  Widget _aiSuggestion(String text) => Container(
+    padding: const EdgeInsets.all(20),
+    decoration: BoxDecoration(color: const Color(0xFF1E293B), borderRadius: BorderRadius.circular(15)),
+    child: Row(
+      children: [
+        const Icon(Icons.bolt, color: Colors.blueAccent),
+        const SizedBox(width: 15),
+        Expanded(child: Text(text, style: const TextStyle(fontSize: 14))),
+        TextButton(onPressed: () {}, child: const Text("ASSOCIAR AGORA")),
+      ],
+    ),
+  );
+
+  Widget _menuItem(IconData icon, String label, [bool active = false]) => ListTile(
+    leading: Icon(icon, color: active ? Colors.blueAccent : Colors.white30),
+    title: Text(label, style: TextStyle(color: active ? Colors.white : Colors.white30)),
+  );
+
+  Widget _actionButton(String label) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
+    decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: Colors.blueAccent),
+    child: Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+  );
+}
